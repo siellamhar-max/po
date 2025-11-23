@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio Website</title>
+    <style>
+        /* General Setup - Dark Theme */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a0a0a; 
+            color: #fdfafa; 
+            overflow: hidden; 
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-in {
+            animation: fadeIn 0.5s ease-out, slideInUp 0.6s ease-out;
+        }
+
+        /* Navigation Bar - Dark Tech Look */
+        nav {
+            width: 100%; height: 65px; background: #0a0a0a;
+            display: flex; justify-content: center; align-items: center; gap: 10px; 
+            box-shadow: 0 0 10px rgba(208, 14, 226, 0.5); 
+        }
+        nav a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px; 
+            font-weight: 600;
+            padding: 8px 10px;
+            border: 1px solid transparent;
+            transition: 0.3s;
+            cursor: pointer; 
+        }
+        nav a:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: #2816c4;
+            color: #46f3f3;
+        }
+        .nav-active {
+            background: rgba(212, 40, 189, 0.2);
+            color: #b11ab6;
+            border-color: #310329;
+        }
+
+        @media (min-width: 768px) {
+            nav a { font-size: 18px; padding: 10px 20px; gap: 20px; }
+        }
+
+        /* Page Container - Non-Scrollable Height */
+        .page {
+            width: 100vw;
+            height: calc(100vh - 65px);
+            display: none;
+            padding: 20px;
+            overflow: hidden; 
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .active { display: flex; }
+
+        /* Navigation Buttons - Angular/Sharp */
+        .nav-button-container {
+            width: 90%;
+            max-width: 1200px; 
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            flex-shrink: 0; 
+        }
+        #achievements .nav-button-container,
+        #education .nav-button-container {
+            width: 95%; /* Adjust width to match card container */
+        }
+        .nav-button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 0; 
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+        #family .nav-button-back {
+            background: #9509a1; 
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(80, 2, 73, 0.5);
+            border-radius: 5px; 
+            font-size: 18px;
+            padding: 12px 30px;
+            margin: 0; 
+            align-self: flex-start; 
+        }
+        .nav-button-back {
+            background: #555;
+            color: #ffffff;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+        }
+        .nav-button-next {
+            background: #67067a; 
+            color: #1c1c1c; 
+            box-shadow: 0 0 10px #510269;
+        }
+        .nav-button:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        /* HOME PAGE Layout (About Me) */
+        .home-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            text-align: center;
+        }
+        #home h1 { font-size: 36px; color: #7eeeee; margin-bottom: 10px; }
+        #home p { max-width: 90%; font-size: 16px; color: #b0b0b0; line-height: 1.4; flex-shrink: 1; margin-bottom: 20px; }
+        @media (min-width: 768px) {
+            #home h1 { font-size: 45px; }
+            #home p { font-size: 20px; max-width: 900px; }
+        }
+
+        /* Profile Picture Frame - High-Tech Circular */
+        .profile-frame {
+            width: 220px; height: 220px;
+            border: 3px solid #bf02c5;
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: #e208e2; font-weight: 700;
+            background: rgba(0, 255, 255, 0.05);
+            box-shadow: 0 0 15px #b305b9;
+            flex-shrink: 0;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .profile-frame img {
+             width: 100%; height: 100%;
+             object-fit: cover; 
+             border-radius: 50%;
+        }
+
+        /* --- COMMON LAYOUT & SCROLLING STYLES --- */
+        .page-content-wrapper { 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; 
+            flex-grow: 1;
+            width: 100%;
+            padding: 10px 0;
+            overflow-y: auto; 
+            overflow-x: hidden;
+            min-height: 0; 
+        }
+
+        /* ACHIEVEMENTS STYLES: NO SCROLLING (TIGHTER FIT) */
+        #achievements .page-content-wrapper { 
+             overflow-y: hidden; 
+             justify-content: center; 
+             height: 100%; 
+             padding-top: 5px;
+             padding-bottom: 5px;
+        }
+        /* Achievements Card Container must allow cards to shrink and tight horizontal/vertical spacing */
+        #achievements .card-container {
+             flex-grow: 1; 
+             justify-content: center; /* Ensures horizontal centering for the 5x4 layout */
+             align-content: center; 
+             padding-bottom: 0;
+             gap: 5px 0.1%; /* TIGHTEST: Reduced horizontal gap to 0.1% */
+             align-items: center; 
+        }
+
+        .page h1 { color: #ffffff; margin-bottom: 10px; flex-shrink: 0; text-align: center; }
+
+
+        /* Card Container Styling */
+        .card-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 0; 
+            width: 95%;
+            max-width: 1200px; 
+            justify-content: center;
+            flex-wrap: wrap;
+            padding-bottom: 20px;
+        }
+        @media (max-width: 767px) {
+             .card-container {
+                 flex-direction: column;
+                 gap: 15px;
+             }
+             .edu-card-item, .ach-card-item, .family-card-item {
+                 width: 90%;
+             }
+        }
+        @media (min-width: 768px) {
+            .card-container {
+                flex-direction: row;
+                align-items: stretch; 
+                justify-content: space-between;
+                gap: 20px 2%; 
+            }
+            
+            /* EDUCATION CARD SIZING (5 per row) */
+            .edu-card-item {
+                width: 18%; 
+                min-height: 260px; 
+                margin-bottom: 0; 
+            }
+            
+            /* ACHIEVEMENTS CARD SIZING: Smaller and Tighter */
+            .ach-card-item {
+                 width: 17%; /* EVEN NARROWER: Now 17% (was 18%) for 5-per-row */
+                 height: 150px; /* EVEN SMALLER: Reduced fixed height (was 160px) */
+                 min-height: 90px; 
+                 max-height: 170px; 
+                 margin-bottom: 0; 
+            }
+
+            /* Family Layout (3 columns) */
+            .family-card-item {
+                width: 31%; 
+                min-height: 280px; 
+                margin-bottom: 0; 
+            }
+        }
+        
+        /* --- EDUCATION SPECIFIC STYLES (CYAN ACCENTS) --- */
+        .edu-card-item { 
+            background: #1c1c1c;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(0, 255, 255, 0.3); 
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .edu-card-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(164, 6, 179, 0.4); 
+        }
+        .edu-details {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 10px;
+            flex-grow: 1;
+            justify-content: center;
+        }
+        .edu-level { 
+            font-weight: 700; 
+            color: #00FFFF; 
+            font-size: 1.0rem; 
+            margin-bottom: 5px; 
+        }
+        .edu-name { 
+            font-size: 0.85rem; 
+            color: #b0b0b0; 
+            line-height: 1.3; 
+        }
+        /* Icon/Logo Frame (Circular for Education) */
+        .logo-frame-edu {
+            width: 70px; height: 70px; 
+            border: 2px solid #555555;
+            border-radius: 50%; 
+            display: flex; justify-content: center; align-items: center;
+            color: #333333; font-size: 10px;
+            background: #dddddd;
+            flex-shrink: 0;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        .logo-frame-edu img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        /* --- ACHIEVEMENTS SPECIFIC STYLES --- */
+        .ach-card-item { 
+            background: #1c1c1c;
+            border-radius: 10px;
+            padding: 0; 
+            text-align: left; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid #10d9f3; 
+            margin-left: auto;
+            margin-right: auto;
+            overflow: hidden;
+            width: 95%; 
+            max-width: 320px; 
+        }
+        .ach-card-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(240, 32, 188, 0.4); 
+        }
+        
+        /* Image Container for Achievements */
+        .ach-image-container {
+            width: 100%;
+            overflow: hidden;
+            background: #7e0574; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Adjust flex-basis to control image/text proportion */
+            flex-basis: 70%; 
+            padding: 3px; 
+        }
+        .ach-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* ADJUSTED: Ensures the whole picture is visible */
+        }
+        
+        /* Text content container for Achievements */
+        .ach-text-content {
+            padding: 5px 8px; 
+            color: #b0b0b0;
+            flex-grow: 1;
+            width: 100%; 
+            flex-basis: 30%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .ach-level { 
+            font-weight: 700; 
+            color: #3b76cf; 
+            font-size: 0.75rem; 
+            margin-bottom: 2px; 
+            text-align: center; 
+        }
+        .ach-name { 
+            font-size: 0.65rem; 
+            color: #b0b0b0; 
+            line-height: 1.1; 
+            text-align: center; 
+        }
+        
+        /* --- FAMILY PAGE SPECIFIC STYLES (BLUE/AQUA ACCENTS) --- */
+        #family h1 { 
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .family-card-item {
+            background: #1c1c1c;
+            border-radius: 10px;
+            padding: 0; 
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid #00FFFF; 
+            margin-left: auto;
+            margin-right: auto;
+            overflow: hidden;
+            width: 95%; 
+            max-width: 320px; 
+        }
+        .family-card-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 255, 255, 0.4);
+        }
+        
+        /* New: Image Container for the Family Section */
+        .family-image-container {
+            width: 100%;
+            aspect-ratio: 4/3; 
+            overflow: hidden;
+            background: #2b2b2b; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .family-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Confirmed as 'contain' to show the whole image */
+        }
+
+        .family-text-content {
+            padding: 15px;
+            color: #b0b0b0;
+            flex-grow: 1; 
+        }
+        .family-title {
+            font-weight: 700;
+            color: #32a9c7; 
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        .family-description {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Button Container for Family Page - Aligned to Left */
+        #family .nav-button-container {
+            justify-content: flex-start; 
+            width: 95%; 
+            max-width: 1200px;
+        }
+
+    </style>
+</head>
+<body>
+    <nav>
+        <a id="nav-home" onclick="showPage('home')">About Me</a>
+        <a id="nav-education" onclick="showPage('education')">Education</a>
+        <a id="nav-achievements" onclick="showPage('achievements')">Achievements</a>
+        <a id="nav-family" onclick="showPage('family')">My Family</a>
+    </nav>
+
+    <div class="page active" id="home">
+        <div class="home-content animate-in">
+            <div class="profile-frame">
+                <img src="https://lh3.googleusercontent.com/pw/AP1GczPT0aJvSU01uvm8RocH8S9OWL-gYKtB38Qh0DJ2rO7dp0NcXotLfXl_uW9NYEF3y94M3IdKe0eJ71r8wjiOYr5qfd_URR8u5ZxNym6dobPq-E7Lcw=w2400"
+                    alt="Profile Picture"
+                    onerror="this.onerror=null; this.src='https://placehold.co/220x220/333333/FFFFFF?text=Shiela+Photo';">
+            </div>
+            <h1>Hi! I’m Shiela! An IT student majoring in Web Technology</h1>
+            <p>
+                Building ideas, solving problems, and creating the future through technology. Here’s a glimpse of the milestones that shaped me. Welcome to my portfolio.
+            </p>
+        </div>
+        <div class="nav-button-container">
+            <div style="width: 100%;"></div>
+            <button class="nav-button nav-button-next" onclick="showPage('education')">Next >></button>
+        </div>
+    </div>
+
+    <div class="page" id="education">
+        <div class="page-content-wrapper animate-in">
+            <h1>EDUCATIONAL BACKGROUND</h1>
+
+            <div class="card-container">
+                <div class="edu-card-item">
+                    <div class="logo-frame-edu">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczO5hJlqwuUsm4aSPIA0RB4GUWm5C9j0C7c__CzzH6iAgFrOebx77G5zFDIoE4sVn0S3uEc4LHWs3M7UReseqnkKLZoJSiQ_DSmXeBB77LV4FNN-wto=w2400"
+                             alt="University Logo"
+                             onerror="this.onerror=null; this.src='https://placehold.co/80x80/dddddd/333333?text=UC+Logo';">
+                    </div>
+                    <div class="edu-details">
+                        <span class="edu-level">University of the Cordilleras</span>
+                        <span class="edu-name">Bachelor of Science in <br>Information Technology - Web Technology<br>(2025-Present)</span>
+                    </div>
+                </div>
+
+                <div class="edu-card-item">
+                    <div class="logo-frame-edu">
+                        <img src="https://tse1.mm.bing.net/th/id/OIP.278hpRY4QmXuoAjvKUWI2QAAAA?rs=1&pid=ImgDetMain&o=7&rm=3"
+                             alt="Senior and Junior High School Logo"
+                             onerror="this.onerror=null; this.src='https://placehold.co/80x80/dddddd/333333?text=BCNHS';">
+                    </div>
+                    <div class="edu-details">
+                        <span class="edu-level">Baguio City National High School</span>
+                        <span class="edu-name"> High School<br>Track: Science, Technology, Engineering, and Mathematics<br>2019-2025</span>
+                    </div>
+                </div>
+
+                <div class="edu-card-item">
+                    <div class="logo-frame-edu">
+                        <img src="https://depedpines.com/wp-content/uploads/2022/04/2020-DepEd-Baguio-Logo-small.png"
+                             alt="Senior High School Logo"
+                             onerror="this.onerror=null; this.src='https://placehold.co/80x80/dddddd/333333?text=MLQES';">
+                    </div>
+                    <div class="edu-details">
+                        <span class="edu-level">Manuel L. Quezon Elementary School </span>
+                        <span class="edu-name">Elementary School (Grade 5-6)<br>2017-2019</span>
+                    </div>
+                </div>
+
+                <div class="edu-card-item">
+                    <div class="logo-frame-edu">
+                        <img src="https://d1yc6vwxvprgjf.cloudfront.net/ph/gallery_images/large/1435391027/521777?1435391027"
+                             alt="University Logo"
+                             onerror="this.onerror=null; this.src='https://placehold.co/80x80/dddddd/333333?text=MIS';">
+                    </div>
+                    <div class="edu-details">
+                        <span class="edu-level">Mary Immaculate School</span>
+                        <span class="edu-name">Elementary School (Grade 1-4)<br>2013-2017</span>
+                    </div>
+                </div>
+                
+                <div class="edu-card-item">
+                    <div class="logo-frame-edu">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczM2kGehCgwV52p3DNWxkRpYiJkOv7wVhczW9RHfekXhwvqvdDvPZlQKjDjse8rYm67U9AKOpDNHix9xrGwMQT5VCRy7fB6xuLBqh97COw1Jos2Upw=w2400"
+                             alt="University Logo"
+                             onerror="this.onerror=null; this.src='https://placehold.co/80x80/dddddd/333333?text=PCCLC';">
+                    </div>
+                    <div class="edu-details">
+                        <span class="edu-level">Poliwes Community Church Learning Center</span>
+                        <span class="edu-name">Nursery and Kindergarten<br>2011-2013</span>
+                    </div>
+                </div>
+            </div> 
+        </div>
+
+        <div class="nav-button-container">
+            <button class="nav-button nav-button-back" onclick="showPage('home')"><< Back</button>
+            <button class="nav-button nav-button-next" onclick="showPage('achievements')">Next >></button>
+        </div>
+    </div>
+
+    <div class="page" id="achievements">
+        <h1>ACHIEVEMENTS</h1>
+        <div class="page-content-wrapper animate-in">
+            <div class="card-container"> 
+                <div class="ach-card-item">
+                    <div class="ach-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMVNlicZgohfbPhskj3HX4kla5zDcoe3cTf7nQNKcOu_Iyd-xOp0K7TiIutQ0Re6kZBEua_JL4H7t-6TfcinD_3-dZEgBJqM-T1NuOzQZcH36VZXA=w2400"
+                             alt="With Honors(SY 2024-2025)"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/3a3200/FFD700?text=Cert';"
+                        >
+                    </div>
+                    <div class="ach-text-content">
+                        <div class="ach-level">With Honors (SY 2024-2025)</div>
+                        <div class="ach-name">Graduate of the STEM strand.</div>
+                    </div>
+                </div>
+
+                <div class="ach-card-item">
+                    <div class="ach-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczOc6U2pzNzyDbxdeCPP6V0f0P69McwNzRk4ATiMod21AqQDGI-qof6OiuUV9-ai-FaJHE96aGUjEeQEizuMIbZTaYd0Ci4_Pj6nG2U4j5ht21iBwg=w2400"
+                             alt="With Honors (SY 2023-2024)"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/3a3200/FFD700?text=Award';"
+                        >
+                    </div>
+                    <div class="ach-text-content">
+                        <div class="ach-level">With Honors (SY 2023-2024)</div>
+                        <div class="ach-name">Recognized for academic excellence.</div>
+                    </div>
+                </div>
+
+                <div class="ach-card-item">
+                    <div class="ach-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczOGifDzS3a5NwMp88gzSYO1mk8LaLDMV-b7-W7lnpeWCcCgyojeYVzSm_RKPGd-Yu7ofLQVN_8vBSJy2Eye0Nqw4tTMAvsWAMot9jXXcPV863y7sw=w2400"
+                             alt="With Honors (SY 2022-2023)"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/3a3200/FFD700?text=Cert';"
+                        >
+                    </div>
+                    <div class="ach-text-content">
+                        <div class="ach-level">With Honors (SY 2022-2023)</div>
+                        <div class="ach-name">Achieved Academic Distinction and completed in the Special Program in Journalism.</div>
+                    </div>
+                </div>
+
+                <div class="ach-card-item">
+                    <div class="ach-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczOkQ-7pzS4ZzJOW49bqD3VGk9hCBO3jsF1XVsliigxIw4QCEfCdNjo_nHVDsx4NxEeuTYP8-3Xk0z7-riBHVtEe_cbPtKMfCGs4C1ogdf_DWV-2Cw=w2400"
+                             alt="Elementary Photo"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/3a3200/FFD700?text=Grad';"
+                        >
+                    </div>
+                    <div class="ach-text-content">
+                        <div class="ach-level">With Honors (SY 2018-2019)</div>
+                        <div class="ach-name">Achieved Academic Recognition.</div>
+                    </div>
+                </div>
+                
+                <div class="ach-card-item">
+                    <div class="ach-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczOcR6H_hXqY4_qSY2VqIh9RfUL9MOGjpwMJOL03rz-1ZFJF4HZzyBBf9ZG6zr5eeCOhzYDXstumQTEc6bxJTiGv7ZLYMkdllcZOSq_-y5sSMJNt1g=w2400"
+                             alt="Elementary Honors Photo"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/3a3200/FFD700?text=Honors';"
+                        >
+                    </div>
+                    <div class="ach-text-content">
+                        <div class="ach-level">With Honors (SY 2013-2017 )</div>
+                        <div class="ach-name">Consistent academic excellence.</div>
+                    </div>
+                </div>
+
+                <div class="ach-card-item">
+                    <div class="ach-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczOys8XCp0YCZ0wh3ccTpRyU4j-3WhxHARQEqaR70IVkDUgkcRxwim9glaYRi9C_LxH7mgp2WMB0LKpVjl_1wQIoIGp8Rf6ZVr0ndzZcKsH-yJgyIA=w2400"
+                             alt="Best in Character and Reading Award"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/3a3200/FFD700?text=Award';"
+                        >
+                    </div>
+                    <div class="ach-text-content">
+                        <div class="ach-level">Best in Character & Reading</div>
+                        <div class="ach-name">Awarded for character and reading proficiency.</div>
+                    </div>
+                </div>
+
+                <div class="ach-card-item">
+                    <div class="ach-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczO3W0TSW6y2XFevFTsx0xKC2xO3zrfUGMOydu1HlP5LDHsvByaT8PQY2kTXl6sh9OLinT2p_DQ7sTbNC4BTZ4gN34gP0zBH2TrjbzuXlsSjzqhnHg=w2400"
+                             alt="Track and Field Medal"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/3a3200/FFD700?text=Medal';"
+                        >
+                    </div>
+                    <div class="ach-text-content">
+                        <div class="ach-level">Third Place (Track and Field)</div>
+                        <div class="ach-name">Secured third place in Athletics.</div>
+                    </div>
+                </div>
+
+                <div class="ach-card-item">
+                    <div class="ach-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMMZBYSzZxLuaBgvMubIO_lTK_HXeZR4EDH8cyj92BbjdOk9WchcN2fApLatgu3bbC2uYTZ_imCH3lq9XMgDv3OV_rFU9Zj8QV1BaUV217tmMzFnw=w2400"
+                             alt="Agluto Tayo Photo"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/3a3200/FFD700?text=Event';"
+                        >
+                    </div>
+                    <div class="ach-text-content">
+                        <div class="ach-level">Agluto Tayo Participation</div>
+                        <div class="ach-name">Culinary event by Ausphin Internationals.</div>
+                    </div>
+                </div>
+
+                <div class="ach-card-item">
+                    <div class="ach-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczPM9D5qtrM-4NFqS4WOQAF_opILuH3YicVBjXRQa15SgXfRmswteNmdqk3X5_wCJA6lW1HFAMdnLqoLmdSyoZaP7gj95-qSGiw5rbg22xEZ1omtEg=w2400"
+                             alt="Fire Squad Road Show"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/3a3200/FFD700?text=Event';"
+                        >
+                    </div>
+                    <div class="ach-text-content">
+                        <div class="ach-level">Fire Squad Road Show</div>
+                        <div class="ach-name">Participated in community road show.</div>
+                    </div>
+                </div>
+            </div> </div>
+
+        <div class="nav-button-container">
+            <button class="nav-button nav-button-back" onclick="showPage('education')"><< Back</button>
+            <button class="nav-button nav-button-next" onclick="showPage('family')">Next >></button> 
+        </div>
+    </div>
+
+    <div class="page" id="family">
+        <h1>MY FAMILY</h1>
+        <div class="page-content-wrapper animate-in">
+            <div class="card-container" style="justify-content: space-evenly;">
+                
+                <div class="family-card-item">
+                    <div class="family-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMYKsqHNr6vc7Mw3M316Wb6sz6U-ODfwzNR5kbvf7NjarxHT8QAOepjyTfbNI5ooJJy_Lvdet5fVNVlem328rD4CX643lE82hrbJeA-73E4d9ONMCc=w2400"
+                             alt="Embracing Mother Placeholder"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/77b8ff/333333?text=Embracing+Mother';"
+                        >
+                    </div>
+                    <div class="family-text-content">
+                        <div class="family-title">Embracing my Mother</div>
+                        <div class="family-description">
+                            I'm embracing my mother because she means the world to me. She works hard and does her best on raising me even though she's not here anymore.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="family-card-item">
+                    <div class="family-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczMqL-Ntn39Q5bPpWDpCKIjw72lm5mNX0Pax_ba3MjSXu4r3Z6CxBhItwiSYaXlQ-cmrorPLlfGj2Rn43V8-Hjat6a2NsE6mLtaTuhN9PVsEGw6A8wc=w2400"
+                             alt="Shaking Father's Hand Placeholder"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/77b8ff/333333?text=Father+Handshake';"
+                        >
+                    </div>
+                    <div class="family-text-content">
+                        <div class="family-title">Shaking my Father's Hand</div>
+                        <div class="family-description">
+                            I'm shaking my Father's hand because he has raised me and made sacrifices for me and our family.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="family-card-item">
+                    <div class="family-image-container">
+                        <img src="https://lh3.googleusercontent.com/pw/AP1GczNkVvNhw_M20crUssj9rlFHg7IxHsduuopDugw1tcKUEzB83ZAZTalI-Nn0mKgQBkAXJukim-6HZrCMKDjUSpwuchN18aSSFjtH72MO250rKeqluKY=w2400"
+                             alt="Best Friends Group Photo Placeholder"
+                             onerror="this.onerror=null; this.src='https://placehold.co/320x240/77b8ff/333333?text=Best+Friends';"
+                        >
+                    </div>
+                    <div class="family-text-content">
+                        <div class="family-title">A group picture with my Best Friends</div>
+                        <div class="family-description">
+                            I took a picture with my best friends because they are always there for me and accept me unconditionally.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-button-container">
+            <button class="nav-button nav-button-back" onclick="showPage('achievements')"><< Back</button>
+            </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set the initial active navigation link when the page loads
+            showPage('home');
+        });
+
+        function showPage(pageId) {
+            // 1. Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // 2. Show the requested page and re-apply the animation class
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.add('active');
+                activePage.classList.add('animate-in'); // Re-apply animation on switch
+            }
+
+            // 3. Update the active status in the navigation bar
+            const navLinks = document.querySelectorAll('nav a');
+            navLinks.forEach(link => {
+                link.classList.remove('nav-active');
+                // The ID of the nav link is 'nav-ID', e.g., 'nav-home'
+                if (link.id === `nav-${pageId}`) {
+                    link.classList.add('nav-active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
